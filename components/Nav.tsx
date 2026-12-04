@@ -1,0 +1,22 @@
+import Link from "next/link";
+
+export default function Nav({ home = true }: { home?: boolean }) {
+  const p = home ? "" : "/";
+  return (
+    <nav aria-label="Main">
+      <div className="wrap">
+        <Link className="logo" href="/">jain<span>.</span>dating</Link>
+        {home && (
+          <ul>
+            <li><a href="#profiles">Profiles</a></li>
+            <li><a href="#how">How it works</a></li>
+            <li><a href="#safety">Safety</a></li>
+            <li><a href="#parents">For parents</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        )}
+        <a className="btn sm" href={`${p}#join`}>Request an invite</a>
+      </div>
+    </nav>
+  );
+}

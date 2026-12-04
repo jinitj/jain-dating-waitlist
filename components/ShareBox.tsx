@@ -1,0 +1,30 @@
+"use client";
+import { useState } from "react";
+import { referralLink, shareText } from "@/lib/site";
+
+export default function ShareBox({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const link = referralLink(code);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      const el = document.getElementById("reflink") as HTMLInputElement | null;
+      el?.select();
+      document.execCommand("copy");
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <div>
+      <div className="reflink">
+        <input id="reflink" readOnly value={link} aria-label="Your invite link" onFocus={(e) => e.currentTarget.select()} />
+        <button type="button" className="btn ghost sm" onClick={copy}>{copied ? "Copied" : "Copy link"}</button>
+      </div>
+      <a className="btn wa" href={`https://wa.me/?text=${encodeURIComponent(shareText(code))}`} target="_blank" rel="noopener">
+        Share on WhatsApp
+      </a>
+    </div>
+  );
+}
