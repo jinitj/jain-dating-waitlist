@@ -22,6 +22,7 @@ export async function getStats(): Promise<Stats | null> {
 
 export type Status = {
   place: number; total: number; referrals: number; first_name: string; city: string; invited: boolean;
+  status: "pending" | "approved" | "waitlisted" | "rejected";
 };
 
 export async function getStatus(code: string): Promise<Status | null> {

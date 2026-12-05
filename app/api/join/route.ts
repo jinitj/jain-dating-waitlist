@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getStatus } from "@/lib/stats";
 import { CONSENT_VERSION } from "@/lib/site";
-import { validateJoin } from "@/lib/validate";
+import { validateApplication } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
 
@@ -16,25 +16,23 @@ export async function POST(req: Request) {
 
   // Simple bot checks: a hidden field people never fill, and a form filled implausibly fast.
   const startedAt = Number(body.t);
-  if (body.website || (Number.isFinite(startedAt) && Date.now() - startedAt < 2500)) {
+  if (body.website || (Number.isFinite(startedAt) && Date.now() - startedAt < 8000)) {
     return NextResponse.json({ error: "Please try again." }, { status: 400 });
   }
 
-  const v = validateJoin(body);
+  const v = validateApplication(body);
   if (!v.ok) return NextResponse.json({ error: v.error, field: v.field }, { status: 422 });
   const x = v.value;
 
   try {
-    const { data, error } = await db().rpc("join_waitlist", {
-      p_name: x.name, p_email: x.email, p_whatsapp: x.whatsapp, p_age_bracket: x.age_bracket,
-      p_city: x.city, p_instagram: x.instagram, p_ref: x.ref,
-      p_consent_version: CONSENT_VERSION, p_source: x.source,
+    const { data, error } = await db().rpc("submit_application", {
+      p: { ...x, consent_version: CONSENT_VERSION },
     });
     if (error) throw error;
     const result = data as { status: string; code?: string };
     if (result.status === "exists") {
       return NextResponse.json(
-        { error: "This email or WhatsApp number is already on the list. We'll be in touch.", field: "email" },
+        { error: "We already have an application with this email or WhatsApp number. We'll be in touch.", field: "email" },
         { status: 409 },
       );
     }
