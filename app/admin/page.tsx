@@ -5,7 +5,7 @@ import { COMMUNITIES, DIETS, EDUCATION, GENDERS, HEARD_FROM, HEIGHTS, SECTS, STA
 import { ageOn } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Applications admin · jain.dating", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Applications admin", robots: { index: false, follow: false } };
 
 const fmt = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });

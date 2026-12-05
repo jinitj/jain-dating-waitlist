@@ -7,7 +7,7 @@ import { getStatus } from "@/lib/stats";
 import { OFFICIAL_DOMAIN } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Your application · jain.dating", robots: { index: false } };
+export const metadata: Metadata = { title: "Your application", robots: { index: false } };
 
 export default async function StatusPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
