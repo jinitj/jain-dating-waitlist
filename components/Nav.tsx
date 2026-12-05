@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { OFFICIAL_DOMAIN } from "@/lib/site";
 
 export default function Nav({ home = true }: { home?: boolean }) {
   const p = home ? "" : "/";
   return (
+    <>
+    <p className="topnote">Applications are reviewed by hand. We'll only ever contact you from <b>@{OFFICIAL_DOMAIN}</b>.</p>
     <nav aria-label="Main">
       <div className="wrap">
         <Link className="logo" href="/">jain<span>.</span>dating</Link>
@@ -22,8 +25,9 @@ export default function Nav({ home = true }: { home?: boolean }) {
             <li><Link href="/guides">Guides</Link></li>
           </ul>
         )}
-        <a className="btn sm" href={`${p}#join`}>Request an invite</a>
+        <a className="btn sm" href={`${p}#join`}>Apply</a>
       </div>
     </nav>
+    </>
   );
 }

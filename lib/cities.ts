@@ -5,7 +5,7 @@
 export type CityPage = {
   slug: string;
   name: string;
-  /** The value stored by the waitlist form, when the city is in its list. */
+  /** The value stored by the application form, when the city is in its list. */
   formCity?: string;
   region: string;
   country: "India" | "United States" | "United Kingdom" | "Canada" | "United Arab Emirates" | "Singapore";
@@ -99,7 +99,7 @@ export const CITY_PAGES: CityPage[] = [
     tagline: "A dating app for Pune's Jain students and young professionals.",
     intro: [
       "Pune has a large Jain business community and, thanks to its colleges and IT parks, a steady stream of young Jains who moved here on their own. It is a city where you can easily go months without meeting someone who shares your faith.",
-      "jain.dating is opening city by city, starting with the cities with the longest waitlists. If you're in Pune, join now and bring your friends, so Pune is early.",
+      "jain.dating is opening city by city, starting with the cities with the most applicants. If you're in Pune, apply now and bring your friends, so Pune is early.",
     ],
     areas: ["Camp and Koregaon Park", "Kothrud", "Baner and Aundh", "Viman Nagar", "Hinjewadi", "Pimpri-Chinchwad"],
     dateIdeas: [
@@ -171,7 +171,7 @@ export const CITY_PAGES: CityPage[] = [
     tagline: "Jain singles in Hyderabad and Secunderabad.",
     intro: [
       "Hyderabad's Jain community includes old business families in Secunderabad and Begum Bazaar and thousands of young professionals who moved for jobs in HITEC City. Kolanupaka, one of South India's best known Jain tirths, is a short drive away.",
-      "If you're a Jain single in Hyderabad, jain.dating is the invite-only app built for you. Join the waitlist and help bring Hyderabad up the list.",
+      "If you're a Jain single in Hyderabad, jain.dating is the invite-only app built for you. Apply now and help bring Hyderabad up the list.",
     ],
     areas: ["Secunderabad", "Begum Bazaar", "Banjara Hills and Jubilee Hills", "Gachibowli and HITEC City", "Kondapur", "Abids"],
     dateIdeas: [
@@ -279,7 +279,7 @@ export const CITY_PAGES: CityPage[] = [
     tagline: "For NRI Jains in the tri-state area. We're coming, and your sign-ups decide when.",
     intro: [
       "The New York and New Jersey area is home to one of the biggest Jain communities outside India, with active temples and Jain centres across the region. Even so, young Jains here say the same thing: the only Jains they meet are the ones they grew up with.",
-      "jain.dating is opening in India first. If you live in the tri-state area, join the waitlist and choose 'Somewhere else' as your city. Every sign-up tells us where to open next.",
+      "jain.dating is opening in India first. If you live in the tri-state area, apply and choose 'Somewhere else' as your city. Every sign-up tells us where to open next.",
     ],
     areas: ["Edison and Central Jersey", "North Jersey", "Manhattan and Queens", "Long Island", "Westchester", "Philadelphia"],
     dateIdeas: [
@@ -296,7 +296,7 @@ export const CITY_PAGES: CityPage[] = [
     tagline: "Jain singles in San Francisco, the South Bay and the East Bay.",
     intro: [
       "The Bay Area has a large Jain community, centred on the Jain Center of Northern California in Milpitas, and thousands of Jain engineers and founders in their twenties and thirties. Most of them have tried the mainstream apps and found very few Jains there.",
-      "jain.dating is opening in India first. Join the waitlist from the Bay Area, choose 'Somewhere else' as your city, and help bring us to California sooner.",
+      "jain.dating is opening in India first. Apply from the Bay Area, choose 'Somewhere else' as your city, and help bring us to California sooner.",
     ],
     areas: ["Milpitas and San José", "Fremont", "Sunnyvale and Mountain View", "San Francisco", "East Bay", "Peninsula"],
     dateIdeas: [
@@ -313,7 +313,7 @@ export const CITY_PAGES: CityPage[] = [
     tagline: "For British Jains in London and Leicester.",
     intro: [
       "Britain's Jain community, much of it with roots in Gujarat and East Africa, is concentrated in London and Leicester, with the Oshwal Centre in Potters Bar as one of its best-known landmarks. Young British Jains often grow up with a strong community and very few ways to meet beyond it.",
-      "jain.dating is opening in India first. If you're in the UK, join the waitlist, choose 'Somewhere else' as your city, and tell your friends. The longest lists get us first.",
+      "jain.dating is opening in India first. If you're in the UK, apply, choose 'Somewhere else' as your city, and tell your friends. The cities with the most applicants get us first.",
     ],
     areas: ["Harrow and Wembley", "Edgware and Stanmore", "Kenton", "Potters Bar", "Leicester", "Central London"],
     dateIdeas: [

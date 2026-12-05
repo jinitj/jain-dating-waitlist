@@ -18,7 +18,7 @@ export const TOPICS: Topic[] = [
     slug: "jain-dating-app",
     title: "Jain Dating App for Jain Singles in India",
     description:
-      "jain.dating is an invite-only Jain dating app for singles aged 18 to 35. Every member is Jain, verified and reviewed by hand. Photos and prompts, not biodata. Join the waitlist.",
+      "jain.dating is an invite-only Jain dating app for singles aged 18 to 35. Every member is Jain, verified and reviewed by hand. Photos and prompts, not biodata. Apply now.",
     h1: ["The Jain dating app, ", "by invitation"],
     lede: "Everyone here is Jain. Everyone is verified. And every member is reviewed by a person before they're let in.",
     body: [
@@ -26,7 +26,7 @@ export const TOPICS: Topic[] = [
       "On mainstream apps, Jains are a tiny fraction of users. You can swipe for months and meet almost nobody who understands chauvihar, Paryushan or why you asked whether the sauce has garlic. A Jain dating app starts from shared values, so the conversation can be about everything else.",
       { h: "How jain.dating works" },
       { list: [
-        "Apply for an invitation. We open city by city, starting where the waitlist is longest.",
+        "Apply for an invitation. We open city by city, starting where the most people have applied.",
         "Build a profile from six photos and three prompts, then verify with a quick selfie.",
         "Like a specific photo or prompt and say why. Conversations only open when the interest is mutual.",
       ] },
@@ -44,7 +44,7 @@ export const TOPICS: Topic[] = [
     faqs: [
       ["Is there a dating app only for Jains?", "Yes. jain.dating is an invite-only dating app exclusively for Jains aged 18 to 35. Every member is verified and reviewed by a person before joining."],
       ["Is jain.dating free?", "Profiles, daily introductions, likes and conversations are complimentary at launch. Optional premium features may follow."],
-      ["Which cities is jain.dating in?", "We are opening in India city by city, starting with the cities with the longest waitlists, such as Mumbai, Ahmedabad, Delhi NCR, Bengaluru and Pune. Jains in other cities and abroad can join the waitlist to bring us there."],
+      ["Which cities is jain.dating in?", "We are opening in India city by city, starting with the cities with the most applicants, such as Mumbai, Ahmedabad, Delhi NCR, Bengaluru and Pune. Jains in other cities and abroad can apply now to bring us there."],
       ["Is jain.dating safe?", "Every member is 18 or over, mobile-confirmed and invited to verify with a selfie. Conversations open only on mutual interest, and you can block or report anyone in a tap."],
     ],
     related: ["jain-matrimony", "jain-matchmaking", "jain-singles"],
@@ -109,7 +109,7 @@ export const TOPICS: Topic[] = [
     slug: "jain-singles",
     title: "Meet Jain Singles Near You",
     description:
-      "Meet verified Jain singles aged 18 to 35 in Mumbai, Ahmedabad, Delhi, Bengaluru, Pune and beyond. jain.dating is the invite-only community for Jain singles. Join the waitlist.",
+      "Meet verified Jain singles aged 18 to 35 in Mumbai, Ahmedabad, Delhi, Bengaluru, Pune and beyond. jain.dating is the invite-only community for Jain singles. Apply now.",
     h1: ["Meet Jain singles ", "who share your values"],
     lede: "Shwetambar or Digambar, strict or relaxed, Gujarati, Marwari, Kutchi or none of the above. One common thread.",
     body: [
@@ -118,12 +118,12 @@ export const TOPICS: Topic[] = [
       { h: "A community, not a catalogue" },
       "jain.dating is invite-only, and members can invite a few friends of their own once they're in. That means the people you meet are part of a community that vouches for itself. Every member is verified and reviewed by a person.",
       { h: "Jain singles by city" },
-      "We're opening in India city by city, starting with the cities with the longest waitlists. Find your city below, or join from anywhere and tell us where you are.",
+      "We're opening in India city by city, starting with the cities with the most applicants. Find your city below, or apply from anywhere and tell us where you are.",
     ],
     faqs: [
       ["Where can I meet Jain singles?", "Beyond family introductions and community events, jain.dating is an invite-only app where every member is a verified Jain single aged 18 to 35."],
       ["Is jain.dating only for people looking for marriage?", "No. Many members are marriage-minded and can say so, but jain.dating is for any Jain single, 18 to 35, who wants something meaningful. The pace is always yours."],
-      ["Can NRI Jains join?", "Yes, NRI Jains can join the waitlist. We're opening in India first, and the waitlist decides where we go next."],
+      ["Can NRI Jains join?", "Yes, NRI Jains can apply. We're opening in India first, and the number of applicants in each city decides where we go next."],
     ],
     related: ["jain-dating-app", "jain-matrimony", "jain-matchmaking"],
   },

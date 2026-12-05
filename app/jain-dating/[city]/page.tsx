@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   const name = cap(c.name);
   const india = c.country === "India";
   const title = india ? `Jain Dating in ${name}: Meet Jain Singles` : `Jain Singles in ${name}: NRI Jain Dating`;
-  const description = `${c.tagline} jain.dating is the invite-only dating app for verified Jain singles, 18 to 35. ${india ? `Join the waitlist from ${c.name}.` : `Join the waitlist to bring us to ${c.name}.`}`;
+  const description = `${c.tagline} jain.dating is the invite-only dating app for verified Jain singles, 18 to 35. ${india ? `Apply from ${c.name}.` : `Apply to bring us to ${c.name}.`}`;
   return { title, description, alternates: { canonical: `/jain-dating/${c.slug}` }, ...social(`${title} · jain.dating`, description, `/jain-dating/${c.slug}`) };
 }
 
@@ -28,8 +28,8 @@ function faqs(name: string, india: boolean): [string, string][] {
     [
       `Is jain.dating available in ${name}?`,
       india
-        ? `jain.dating opens city by city, starting with the cities with the longest waitlists. Join from ${name} and invite friends to bring ${name} up the list.`
-        : `Not yet. We're opening in India first. Join the waitlist from ${name}, choose 'Somewhere else' as your city, and every sign-up helps us decide where to go next.`,
+        ? `jain.dating opens city by city, starting with the cities with the most applicants. Apply from ${name} and invite friends to bring ${name} up the list.`
+        : `Not yet. We're opening in India first. Apply from ${name}, choose 'Somewhere else' as your city, and every sign-up helps us decide where to go next.`,
     ],
     [`Who can join from ${name}?`, "Jains aged 18 to 35. Every member is verified and reviewed by a person before they're let in."],
     ["Is it free?", "Profiles, daily introductions, likes and conversations are complimentary at launch."],
@@ -54,7 +54,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
       {c.intro.map((p) => <p key={p}>{p}</p>)}
 
       <h2>Jain singles across {c.name}</h2>
-      <p>Our waitlist includes Jain singles from neighbourhoods such as:</p>
+      <p>Our applicants include Jain singles from neighbourhoods such as:</p>
       <ul className="chips">{c.areas.map((a) => <li key={a}>{a}</li>)}</ul>
 
       <h2>Jain-friendly first dates in {c.name}</h2>

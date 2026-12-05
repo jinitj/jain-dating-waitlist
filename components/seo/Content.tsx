@@ -33,10 +33,10 @@ export function Cta({ city }: { city?: string }) {
       <h2>Some introductions are <i>worth the wait</i></h2>
       <p>
         {city
-          ? `Join the waitlist from ${city}. The cities with the longest lists get their invitations first.`
-          : "Join the waitlist. We open city by city, and the longest lists get their invitations first."}
+          ? `Apply from ${city}. Every application is reviewed by hand, and we open first in the cities with the most applicants.`
+          : "Every application is reviewed by hand. We open city by city, starting where the most people have applied."}
       </p>
-      <Link className="btn acc" href="/#join">Request an invitation</Link>
+      <Link className="btn acc" href="/#join">Apply now</Link>
     </aside>
   );
 }

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { isAdmin } from "@/lib/admin";
-import { allSignups } from "@/lib/signups";
+import { allSignups, type Signup } from "@/lib/signups";
+import { COMMUNITIES, DIETS, EDUCATION, GENDERS, HEARD_FROM, HEIGHTS, SECTS, STATUSES, TIMELINES, labelOf } from "@/lib/site";
+import { ageOn } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Waitlist admin", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Applications admin", robots: { index: false, follow: false } };
 
 const fmt = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -49,76 +51,146 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
   const today = rows.filter((r) => now - +new Date(r.created_at) < day).length;
   const week = rows.filter((r) => now - +new Date(r.created_at) < 7 * day).length;
   const referred = rows.filter((r) => r.referred_by).length;
-  const withIg = rows.filter((r) => r.instagram).length;
+  const count = (st: string) => rows.filter((r) => r.status === st).length;
   const cities = tally(rows.map((r) => r.city));
   const ages = tally(rows.map((r) => r.age_bracket));
   const sources = tally(rows.map((r) => r.source ?? "direct"));
+  const genders = tally(rows.map((r) => labelOf(GENDERS, r.gender) || "not asked"));
 
+  const status = sp.status ?? "pending";
   const city = sp.city ?? "";
+  const gender = sp.gender ?? "";
   const q = (sp.q ?? "").toLowerCase().trim();
-  const shown = rows.filter((r) =>
+  // The review queue reads oldest first, in the same order as the public queue: friends referred, then who applied first.
+  const ordered = status === "pending"
+    ? [...rows].sort((a, b) => b.referral_count - a.referral_count || +new Date(a.created_at) - +new Date(b.created_at))
+    : rows;
+  const shown = ordered.filter((r) =>
+    (status === "all" || r.status === status) &&
     (!city || r.city === city) &&
-    (!q || [r.name, r.email, r.whatsapp, r.instagram ?? "", r.referral_code].some((x) => x.toLowerCase().includes(q))));
+    (!gender || r.gender === gender) &&
+    (!q || [r.name, r.email, r.whatsapp, r.instagram ?? "", r.referral_code, r.university ?? "", r.work ?? "", r.hometown ?? ""]
+      .some((x) => x.toLowerCase().includes(q))));
+  const page = shown.slice(0, 200);
+
+  const qs = (over: Record<string, string>) => {
+    const u = new URLSearchParams();
+    const all = { status, city, gender, q: sp.q ?? "", ...over };
+    Object.entries(all).forEach(([k, v]) => v && u.set(k, v));
+    return `?${u.toString()}`;
+  };
+  const back = qs({});
+  const [savedCode, savedStatus] = (sp.saved ?? "").split("-");
 
   return (
     <main className="admin">
       <div className="toolbar" style={{ justifyContent: "space-between" }}>
-        <h1 style={{ margin: 0 }}>jain<span style={{ color: "var(--acc)" }}>.</span>dating waitlist</h1>
+        <h1 style={{ margin: 0 }}>jain<span style={{ color: "var(--acc)" }}>.</span>dating applications</h1>
         <div className="toolbar" style={{ margin: 0 }}>
           <a className="btn acc sm" href="/api/admin/export">Download all as CSV</a>
           <form method="post" action="/api/admin/logout"><button className="btn ghost sm" type="submit">Sign out</button></form>
         </div>
       </div>
 
+      {savedCode && <p className="notice" role="status">Saved: {savedCode} is now {labelOf(STATUSES, savedStatus).toLowerCase()}.</p>}
+      {sp.failed && <p className="formerr" role="alert">That decision didn't save. Check that applications.sql has been run in Supabase, then try again.</p>}
+
       <div className="kpis">
-        <div><b>{rows.length.toLocaleString("en-IN")}</b><span>Total sign-ups</span></div>
+        <div><b>{rows.length.toLocaleString("en-IN")}</b><span>Applications</span></div>
+        <div><b>{count("pending")}</b><span>To review</span></div>
+        <div><b>{count("approved")}</b><span>Approved</span></div>
+        <div><b>{count("waitlisted")}</b><span>Waitlisted</span></div>
+        <div><b>{count("rejected")}</b><span>Not now</span></div>
         <div><b>{today}</b><span>Last 24 hours</span></div>
         <div><b>{week}</b><span>Last 7 days</span></div>
         <div><b>{rows.length ? Math.round((referred / rows.length) * 100) : 0}%</b><span>Came from a friend's link</span></div>
-        <div><b>{rows.length ? Math.round((withIg / rows.length) * 100) : 0}%</b><span>Gave Instagram</span></div>
       </div>
 
       <div className="kpis">
         <div><span>By city</span>{cities.slice(0, 8).map(([k, n]) => <div key={k} style={{ padding: 0, background: "none", minWidth: 0 }}>{k}: <strong>{n}</strong></div>)}</div>
+        <div><span>By gender</span>{genders.map(([k, n]) => <div key={k} style={{ padding: 0, background: "none", minWidth: 0 }}>{k}: <strong>{n}</strong></div>)}</div>
         <div><span>By age</span>{ages.map(([k, n]) => <div key={k} style={{ padding: 0, background: "none", minWidth: 0 }}>{k}: <strong>{n}</strong></div>)}</div>
         <div><span>By source</span>{sources.slice(0, 8).map(([k, n]) => <div key={k} style={{ padding: 0, background: "none", minWidth: 0 }}>{k}: <strong>{n}</strong></div>)}</div>
       </div>
 
+      <div className="tabs" role="navigation" aria-label="Filter by status">
+        {[...STATUSES, { value: "all", label: "All" }].map((t) => (
+          <a key={t.value} href={qs({ status: t.value })} aria-current={status === t.value ? "page" : undefined}>
+            {t.label} <span>{t.value === "all" ? rows.length : count(t.value)}</span>
+          </a>
+        ))}
+      </div>
+
       <form className="toolbar" method="get">
+        <input type="hidden" name="status" value={status} />
         <select name="city" defaultValue={city} aria-label="Filter by city">
           <option value="">All cities</option>
           {cities.map(([k, n]) => <option key={k} value={k}>{k} ({n})</option>)}
         </select>
-        <input name="q" defaultValue={sp.q ?? ""} placeholder="Search name, email, phone, Instagram" aria-label="Search" style={{ minWidth: 280 }} />
+        <select name="gender" defaultValue={gender} aria-label="Filter by gender">
+          <option value="">Everyone</option>
+          {GENDERS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
+        </select>
+        <input name="q" defaultValue={sp.q ?? ""} placeholder="Search name, email, phone, Instagram, work" aria-label="Search" style={{ minWidth: 280 }} />
         <button className="btn sm" type="submit">Filter</button>
-        <span className="small">Showing {Math.min(shown.length, 500)} of {shown.length}{shown.length > 500 ? " (download the CSV for all)" : ""}</span>
+        <span className="small">Showing {page.length} of {shown.length}{shown.length > 200 ? " (narrow the filter or download the CSV)" : ""}</span>
       </form>
 
-      <div className="tablewrap">
-        <table>
-          <thead><tr><th>Joined (IST)</th><th>Name</th><th>Email</th><th>WhatsApp</th><th>Age</th><th>City</th><th>Instagram</th><th>Friends</th><th>Code</th><th>Invited by</th><th>Invited</th></tr></thead>
-          <tbody>
-            {shown.slice(0, 500).map((r) => (
-              <tr key={r.referral_code}>
-                <td>{fmt(r.created_at)}</td>
-                <td>{r.name}</td>
-                <td><a href={`mailto:${r.email}`}>{r.email}</a></td>
-                <td><a href={`https://wa.me/${r.whatsapp.replace("+", "")}`} target="_blank" rel="noopener">{r.whatsapp}</a></td>
-                <td>{r.age_bracket}</td>
-                <td>{r.city}</td>
-                <td>{r.instagram ? <a href={`https://instagram.com/${r.instagram}`} target="_blank" rel="noopener">@{r.instagram}</a> : ""}</td>
-                <td>{r.referral_count}</td>
-                <td>{r.referral_code}</td>
-                <td>{r.referred_by ?? ""}</td>
-                <td>{r.invited_at ? fmt(r.invited_at) : ""}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {page.length === 0 && <p className="small">Nobody here.</p>}
+      <div className="apps">
+        {page.map((r, i) => <Applicant key={r.referral_code} r={r} back={back} next={page[i + 1]?.referral_code ?? ""} />)}
       </div>
-      <p className="small" style={{ marginTop: 14 }}>
-        To mark someone as invited (which takes them out of the queue), open Supabase › Table Editor › waitlist and set their invited_at.
-      </p>
     </main>
+  );
+}
+
+function Applicant({ r, back, next }: { r: Signup; back: string; next: string }) {
+  const age = r.date_of_birth ? ageOn(r.date_of_birth) : null;
+  const height = r.height_cm ? labelOf(HEIGHTS, String(r.height_cm)).replace(/ \(.*$/, "") : "";
+  const facts: [string, string | null | undefined][] = [
+    ["Community", [labelOf(COMMUNITIES, r.community), labelOf(SECTS, r.sect)].filter(Boolean).join(" · ")],
+    ["Diet", labelOf(DIETS, r.diet)],
+    ["Lives in", r.city],
+    ["Home", r.hometown],
+    ["Education", [labelOf(EDUCATION, r.education_level), r.university].filter(Boolean).join(" · ")],
+    ["Work", r.work],
+    ["Timeline", labelOf(TIMELINES, r.timeline)],
+    ["Interests", r.interests],
+    ["Heard from", (r.heard_from ?? []).map((h) => labelOf(HEARD_FROM, h)).join(", ")],
+    ["Contact", `${r.email} · ${r.whatsapp}`],
+    ["Referral", `${r.referral_code}${r.referred_by ? ` · invited by ${r.referred_by}` : ""} · ${r.referral_count} ${r.referral_count === 1 ? "friend" : "friends"} applied`],
+  ];
+  return (
+    <article className="app" id={`a-${r.referral_code}`}>
+      <header>
+        <div>
+          <h2>{r.name}</h2>
+          <p className="small" style={{ margin: 0 }}>
+            {[labelOf(GENDERS, r.gender), age !== null ? `${age}` : r.age_bracket, height, r.city].filter(Boolean).join(" · ")}
+            {" · "}applied {fmt(r.created_at)}
+          </p>
+        </div>
+        <span className={`pill ${r.status}`}>{labelOf(STATUSES, r.status)}{r.reviewed_at ? ` · ${fmt(r.reviewed_at)}` : ""}</span>
+      </header>
+      <div className="links">
+        {r.instagram ? <a className="btn ghost sm" href={`https://instagram.com/${r.instagram}`} target="_blank" rel="noopener noreferrer">Instagram @{r.instagram}</a> : <span className="small">No Instagram</span>}
+        {r.linkedin && <a className="btn ghost sm" href={r.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>}
+        <a className="btn ghost sm" href={`https://wa.me/${r.whatsapp.replace("+", "")}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a className="btn ghost sm" href={`mailto:${r.email}`}>Email</a>
+      </div>
+      <dl>
+        {facts.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      <form method="post" action="/api/admin/review" className="decide">
+        <input type="hidden" name="code" value={r.referral_code} />
+        <input type="hidden" name="back" value={back} />
+        <input type="hidden" name="next" value={next} />
+        <input name="note" defaultValue={r.review_note ?? ""} placeholder="Private note (optional)" aria-label={`Note about ${r.name}`} maxLength={500} />
+        <button className="btn sm ok" name="status" value="approved" type="submit" disabled={r.status === "approved"}>Approve</button>
+        <button className="btn sm ghost" name="status" value="waitlisted" type="submit" disabled={r.status === "waitlisted"}>Waitlist</button>
+        <button className="btn sm ghost no" name="status" value="rejected" type="submit" disabled={r.status === "rejected"}>Not now</button>
+        {r.status !== "pending" && <button className="btn sm ghost" name="status" value="pending" type="submit">Back to review</button>}
+      </form>
+    </article>
   );
 }

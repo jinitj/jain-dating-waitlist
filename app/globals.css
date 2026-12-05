@@ -109,9 +109,10 @@ footer a{color:var(--soft)}
 .f.full{grid-column:1/-1}
 .f label{font-weight:600;font-size:14px}
 .f label em{font-style:normal;font-weight:500;color:var(--soft)}
-.f input,.f select{font:16px var(--font-sans),system-ui,sans-serif;min-height:50px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--sand);color:var(--ink);width:100%}
+.f input,.f select,.f textarea{font:16px var(--font-sans),system-ui,sans-serif;min-height:50px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--sand);color:var(--ink);width:100%}
 .f select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(135deg,var(--soft) 50%,transparent 50%);background-position:calc(100% - 20px) 22px,calc(100% - 15px) 22px;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
-.f input[aria-invalid=true],.f select[aria-invalid=true]{border-color:var(--err)}
+.f textarea{padding:12px 16px;min-height:96px;resize:vertical;line-height:1.5}
+.f input[aria-invalid=true],.f select[aria-invalid=true],.f textarea[aria-invalid=true]{border-color:var(--err)}
 .phone-in{display:flex;align-items:stretch}
 .phone-in span{display:grid;place-items:center;padding:0 12px;border:1px solid var(--line);border-right:0;border-radius:14px 0 0 14px;background:var(--bg);font-weight:600;font-size:15px;color:var(--soft)}
 .phone-in input{border-radius:0 14px 14px 0}
@@ -128,6 +129,27 @@ footer a{color:var(--soft)}
 .cities .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
 .cities .bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
 .cities b{text-align:right;font-variant-numeric:tabular-nums}
+/* application steps */
+.apply h3{margin:2px 0 6px}.apply h3:focus{outline:none}
+.progress{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.progress i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
+.stepno{margin:0 0 4px;font-weight:600}
+.lab{font-weight:600;font-size:14px}
+fieldset.f{border:0;padding:0;margin:0}fieldset.f legend{padding:0;margin-bottom:6px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts[aria-invalid=true]{outline:1px solid var(--err);outline-offset:4px;border-radius:14px}
+.opt{display:flex;align-items:center;gap:10px;min-height:50px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--sand);cursor:pointer;font-size:15px;font-weight:500;line-height:1.3}
+.opt input{width:18px;height:18px;min-height:0;padding:0;flex:none;margin:0;accent-color:var(--acc)}
+.opt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--sand))}
+.opt:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.notice{font-size:14px;background:color-mix(in srgb,var(--acc) 12%,transparent);border-left:3px solid var(--acc);border-radius:10px;padding:10px 14px;margin:14px 0 0;max-width:none;color:var(--ink)}
+.f.full,.notice.full{grid-column:1/-1}
+.topnote{background:var(--ink);color:var(--bg);text-align:center;font-size:13.5px;padding:8px max(5vw,18px);margin:0;max-width:none}
+.topnote b{color:var(--acc)}
+.pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:700;background:var(--sand);border:1px solid var(--line)}
+.pill.approved{background:#d8f0e0;color:#14532d;border-color:#9fd8b3}.pill.rejected{background:#f8dcdc;color:#7f1d1d;border-color:#eab0b0}
+.pill.waitlisted{background:#fdecc8;color:#6b4100;border-color:#f2c46b}
 /* success */
 .place{font-family:var(--font-serif),Georgia,serif;font-size:clamp(64px,10vw,104px);line-height:1;margin:8px 0}
 .reflink{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
@@ -140,7 +162,7 @@ footer a{color:var(--soft)}
 .page p,.page li{color:var(--soft)}
 .page strong{color:var(--ink)}
 @media(max-width:860px){.hero .wrap,.two,.join .wrap{grid-template-columns:minmax(0,1fr)}.toast{display:none}}
-@media(max-width:560px){.fields{grid-template-columns:minmax(0,1fr)}.cities li{grid-template-columns:90px 1fr 48px}}
+@media(max-width:560px){.fields,.opts.c3{grid-template-columns:minmax(0,1fr)}.cities li{grid-template-columns:90px 1fr 48px}}
 /* admin */
 .admin{max-width:none;padding:28px max(3vw,14px)}
 .admin h1{font-size:44px}
@@ -154,6 +176,22 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);whit
 th{background:var(--sand);position:sticky;top:0;font-weight:700}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
 .toolbar select,.toolbar input{font:15px var(--font-sans),system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--sand);color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 4px;border-bottom:1px solid var(--line)}
+.tabs a{padding:10px 14px;text-decoration:none;font-weight:600;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs span{font-weight:500;font-size:13px;margin-left:4px}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:14px}
+.app{border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--card);scroll-margin-top:20px}
+.app header{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.app h2{font-size:28px;margin:0}
+.app .links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.app dl{margin:0;display:grid;gap:6px}
+.app dl div{display:grid;grid-template-columns:100px 1fr;gap:10px;font-size:14px}
+.app dt{color:var(--soft)}.app dd{margin:0;overflow-wrap:anywhere}
+.decide{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.decide input{flex:1 1 200px;font:14px var(--font-sans),system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--sand);color:var(--ink)}
+.decide .ok{background:#1f7a46;color:#fff}.decide .no{color:var(--err)}
+.decide button:disabled{opacity:.35;cursor:default}
 /* content pages (SEO landing pages, cities, guides) */
 .content h1{margin-top:.2em}
 .content ul{padding-left:1.2em}

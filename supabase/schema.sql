@@ -1,5 +1,7 @@
 -- jain.dating waitlist: run this once in Supabase > SQL Editor > New query > Run.
 -- Safe to run again: it only creates what is missing and replaces the functions.
+-- After this, run applications.sql, which turns sign-ups into hand-vetted applications. Once applications.sql has run,
+-- do not run this file again (it stops at waitlist_status, which applications.sql has changed); run applications.sql instead.
 
 create table if not exists public.waitlist (
   id              uuid primary key default gen_random_uuid(),
