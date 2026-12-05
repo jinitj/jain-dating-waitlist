@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin";
-import { allSignups } from "@/lib/signups";
+import { allSignups, type Signup } from "@/lib/signups";
 
 export const dynamic = "force-dynamic";
 
@@ -14,16 +14,22 @@ function cell(v: unknown): string {
 export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   const rows = await allSignups();
-  const head = ["Joined", "Name", "Email", "WhatsApp", "Age", "City", "Instagram", "Referral code", "Referred by", "Friends referred", "Source", "Invited at", "Consent at"];
-  const lines = [head.join(",")].concat(rows.map((r) => [
-    r.created_at, r.name, r.email, r.whatsapp, r.age_bracket, r.city, r.instagram,
-    r.referral_code, r.referred_by, r.referral_count, r.source, r.invited_at, r.consent_at,
-  ].map(cell).join(",")));
+  const cols: [string, (r: Signup) => unknown][] = [
+    ["Applied", (r) => r.created_at], ["Status", (r) => r.status], ["Reviewed at", (r) => r.reviewed_at], ["Review note", (r) => r.review_note],
+    ["Name", (r) => r.name], ["Gender", (r) => r.gender], ["Date of birth", (r) => r.date_of_birth], ["Age", (r) => r.age_bracket],
+    ["Height (cm)", (r) => r.height_cm], ["Community", (r) => r.community], ["Sect", (r) => r.sect], ["Diet", (r) => r.diet],
+    ["City", (r) => r.city], ["Hometown", (r) => r.hometown], ["Education", (r) => r.education_level], ["University", (r) => r.university],
+    ["Work", (r) => r.work], ["Timeline", (r) => r.timeline], ["Interests", (r) => r.interests],
+    ["Email", (r) => r.email], ["WhatsApp", (r) => r.whatsapp], ["Instagram", (r) => r.instagram], ["LinkedIn", (r) => r.linkedin],
+    ["Heard from", (r) => (r.heard_from ?? []).join("; ")], ["Referral code", (r) => r.referral_code], ["Referred by", (r) => r.referred_by],
+    ["Friends referred", (r) => r.referral_count], ["Source", (r) => r.source], ["Invited at", (r) => r.invited_at], ["Consent at", (r) => r.consent_at],
+  ];
+  const lines = [cols.map(([h]) => h).join(",")].concat(rows.map((r) => cols.map(([, f]) => cell(f(r))).join(",")));
   const date = new Date().toISOString().slice(0, 10);
   return new NextResponse("﻿" + lines.join("\r\n"), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="jain-dating-waitlist-${date}.csv"`,
+      "Content-Disposition": `attachment; filename="jain-dating-applications-${date}.csv"`,
       "Cache-Control": "no-store",
     },
   });

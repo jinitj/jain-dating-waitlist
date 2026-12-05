@@ -49,7 +49,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               We're opening city by city, and only by invitation. Put your name down, and the waitlist decides where we arrive first.
             </p>
             <div className="cta-row">
-              <a className="btn acc" href="#join">Request an invitation</a>
+              <a className="btn acc" href="#join">Apply now</a>
               {stats?.showCounts && <span className="small"><b style={{ color: "var(--ink)" }}>{stats.total.toLocaleString("en-IN")}</b> already waiting</span>}
             </div>
             <div className="small">For Jains, 18 to 35 · Invite-only · Complimentary at launch</div>
@@ -86,10 +86,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <section className="band sand join" id="join">
         <div className="wrap">
           <div>
-            <h2>Request your <i>invitation</i></h2>
+            <h2>Apply to <i>join</i></h2>
             <p style={{ color: "var(--soft)" }}>
-              Tell us a little about yourself. When jain.dating opens in your city, we'll send your invitation on WhatsApp or email.
-              Members can then invite a few friends of their own.
+              jain.dating is hand-vetted. Tell us about yourself in about three minutes, and a person on our team reads every application.
+              Accepted members receive a small number of thoughtful introductions, starting with the cities that have the longest lists.
             </p>
             <CityCounts stats={stats} />
           </div>
@@ -111,7 +111,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <section className="band sand" id="how"><div className="wrap">
         <div className="head"><h2>How it <i>unfolds</i></h2></div>
         <div className="steps">
-          <div className="step"><div className="n">1</div><h3>Request</h3><p>Join the waitlist today. Your invitation arrives when we open in your city.</p></div>
+          <div className="step"><div className="n">1</div><h3>Apply</h3><p>Tell us about yourself and what you are looking for. Every application is reviewed by hand, and accepted members are invited as we open in their city.</p></div>
           <div className="step"><div className="n">2</div><h3>Compose and verify</h3><p>Six photographs, three prompts, ten unhurried minutes. A brief selfie, a small badge, a great deal of reassurance.</p></div>
           <div className="step"><div className="n">3</div><h3>Begin</h3><p>Admire a detail and say why. If the feeling is mutual, so is the conversation.</p></div>
         </div>
@@ -148,6 +148,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <section className="band" id="faq"><div className="wrap" style={{ maxWidth: 820 }}>
         <h2>Before you <i>ask</i></h2>
         <details><summary>Why invite-only?</summary><p>A community built on trust grows best through people who already belong to it. We open city by city, so that when you arrive there are people worth meeting, and every member is verified.</p></details>
+        <details><summary>How are applications reviewed?</summary><p>A person on our team reads every application and checks your Instagram (and LinkedIn, if you add it) to confirm you're real. We then approve you, save you a place on the waitlist, or let you know we can't offer a place yet. You can check your application any time from the link we give you.</p></details>
+        <details><summary>How will you contact me?</summary><p>We'll only ever contact you from an @jain.dating email address or our verified WhatsApp. We will never ask you for money, a password or a one-time code. If someone does, it isn't us.</p></details>
         <details><summary>When will I get my invitation?</summary><p>We send invitations in waves, starting with the cities that have the longest waitlists. You'll hear from us on WhatsApp or email.</p></details>
         <details><summary>How do I move up the list?</summary><p>After you join, you get a personal link. Each friend who joins with it moves you ahead of everyone who hasn't shared theirs.</p></details>
         <details><summary>Who can join?</summary><p>jain.dating welcomes Jains living in India between 18 and 35. We’ll be extending our welcome in the seasons ahead.</p></details>
