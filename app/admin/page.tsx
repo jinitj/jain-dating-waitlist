@@ -3,7 +3,7 @@ import { isAdmin } from "@/lib/admin";
 import { allSignups } from "@/lib/signups";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Waitlist admin · jain.dating", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Waitlist admin", robots: { index: false, follow: false } };
 
 const fmt = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });

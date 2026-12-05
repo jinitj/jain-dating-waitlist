@@ -3,7 +3,11 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { CONTACT_EMAIL } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Waitlist privacy notice · jain.dating" };
+export const metadata: Metadata = {
+  title: "Waitlist privacy notice",
+  description: "How jain.dating handles your waitlist details under India's DPDP Act 2023: stored in India, never sold, deleted on request.",
+  alternates: { canonical: "/privacy" },
+};
 
 const OPERATOR = process.env.NEXT_PUBLIC_OPERATOR_NAME;
 

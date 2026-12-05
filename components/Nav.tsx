@@ -15,6 +15,13 @@ export default function Nav({ home = true }: { home?: boolean }) {
             <li><a href="#faq">FAQ</a></li>
           </ul>
         )}
+        {!home && (
+          <ul>
+            <li><Link href="/jain-dating-app">The app</Link></li>
+            <li><Link href="/jain-dating">Cities</Link></li>
+            <li><Link href="/guides">Guides</Link></li>
+          </ul>
+        )}
         <a className="btn sm" href={`${p}#join`}>Request an invite</a>
       </div>
     </nav>

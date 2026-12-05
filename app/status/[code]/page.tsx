@@ -6,7 +6,7 @@ import ShareBox from "@/components/ShareBox";
 import { getStatus } from "@/lib/stats";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Your place on the list · jain.dating", robots: { index: false } };
+export const metadata: Metadata = { title: "Your place on the list", robots: { index: false } };
 
 export default async function StatusPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;

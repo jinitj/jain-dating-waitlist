@@ -40,7 +40,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             {referrer && (
               <div className="banner">{referrer.first_name} has invited you to join the jain.dating waitlist.</div>
             )}
-            <div className="invite-tag"><i aria-hidden="true" />By invitation only</div>
+            <div className="invite-tag"><i aria-hidden="true" />The Jain dating app · By invitation only</div>
             <h1>Love, <i>pre-approved.</i></h1>
             <p className="lede">
               A dating app for Jains of a certain charm. Modern in every way that counts; familiar in the ways that matter at home.
