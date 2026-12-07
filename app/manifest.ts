@@ -7,12 +7,11 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "An invite-only dating app for Jain singles, 18 to 35.",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
+    background_color: "#141414",
     theme_color: "#f2a31b",
     icons: [
-      { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
-      { src: "/apple-icon", sizes: "180x180", type: "image/png" },
     ],
   };
 }
