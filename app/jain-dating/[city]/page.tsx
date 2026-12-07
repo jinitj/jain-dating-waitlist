@@ -63,7 +63,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
 
       <h2>Why jain.dating</h2>
       <ul>
-        <li><strong>Exclusively Jain.</strong> Shwetambar, Digambar, Sthanakvasi, Terapanthi: one common thread.</li>
+        <li><strong>Exclusively Jain.</strong> Everyone here is Jain, whatever their community or sect.</li>
         <li><strong>Hand-reviewed and verified.</strong> Every member is checked by a person and invited to verify with a selfie.</li>
         <li><strong>Private.</strong> Invisible to your contacts. Paused whenever life insists.</li>
         <li><strong>Intentions welcome.</strong> Say plainly if you're looking for marriage.</li>

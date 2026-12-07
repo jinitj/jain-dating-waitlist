@@ -12,21 +12,15 @@ export type Signup = {
   status: ReviewStatus; reviewed_at: string | null; review_note: string | null;
   referral_code: string; referred_by: string | null; referral_count: number;
   source: string | null; invited_at: string | null; consent_at: string;
+  applied_by?: string | null; // only once supabase/parents.sql has been run
 };
-
-const COLS = [
-  "created_at", "name", "first_name", "last_name", "email", "whatsapp", "age_bracket", "city", "instagram",
-  "gender", "date_of_birth", "height_cm", "community", "sect", "diet", "hometown",
-  "education_level", "university", "work", "timeline", "interests", "linkedin", "heard_from",
-  "status", "reviewed_at", "review_note",
-  "referral_code", "referred_by", "referral_count", "source", "invited_at", "consent_at",
-].join(",");
 
 export async function allSignups(): Promise<Signup[]> {
   const out: Signup[] = [];
   const page = 1000;
   for (let from = 0; ; from += page) {
-    const { data, error } = await db().from("waitlist").select(COLS)
+    // "*" so the page works before and after optional migrations that add columns (applied_by in parents.sql).
+    const { data, error } = await db().from("waitlist").select("*")
       .order("created_at", { ascending: false }).range(from, from + page - 1);
     if (error) throw error;
     out.push(...(data as unknown as Signup[]));

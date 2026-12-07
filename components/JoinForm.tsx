@@ -25,9 +25,9 @@ type Values = typeof empty;
 
 const STEPS = [
   { title: "The basics", note: "We open city by city, so this tells us where to begin." },
-  { title: "Your Jain background", note: "So we can introduce you to people who share your background and values." },
+  { title: "Background", note: "So we can suggest people with a similar background." },
   { title: "Verify it's you", note: "Every application is read by a person. Your Instagram helps us confirm you're real." },
-  { title: "How we'll reach you", note: "Used to tell you our decision. Never shown to other members." },
+  { title: "How we'll reach you", note: "Only used to tell you our decision. Never shown to anyone else." },
 ];
 
 // Pre-tick "how did you hear about us" from the link they arrived on (jain.dating/ig, /wa, ?utm_source=...).
@@ -41,7 +41,10 @@ function heardFromSource(source: string | null): string[] {
 const DRAFT_KEY = "jd_application_draft";
 const OPTIONAL_DETAILS = ["height_cm", "hometown", "education_level", "university", "work", "interests"];
 
-export default function JoinForm({ refCode, source }: { refCode: string | null; source: string | null }) {
+export default function JoinForm({ refCode, source, forParent = false }: { refCode: string | null; source: string | null; forParent?: boolean }) {
+  // "parent": a mother or father applying on behalf of their son or daughter. Answers describe the child; contact details are the parent's.
+  const [who, setWho] = useState<"self" | "parent">(forParent ? "parent" : "self");
+  const par = who === "parent";
   const [v, setV] = useState<Values>(empty);
   const [heard, setHeard] = useState<string[]>(refCode ? ["member"] : heardFromSource(source));
   const [consent, setConsent] = useState(false);
@@ -59,14 +62,14 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
     if (saved && /^[A-Z0-9]{6}$/.test(saved)) { setDone({ code: saved, status: null }); return; }
     try {
       const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null");
-      if (d?.v) { setV({ ...empty, ...d.v, website: "" }); setHeard(d.heard ?? []); setStep(Math.min(d.step ?? 0, STEPS.length - 1)); }
+      if (d?.v) { setV({ ...empty, ...d.v, website: "" }); setHeard(d.heard ?? []); setStep(Math.min(d.step ?? 0, STEPS.length - 1)); if (d.who === "parent" || d.who === "self") setWho(forParent ? "parent" : d.who); }
     } catch { /* ignore a broken draft */ }
   }, []);
 
   // Keep a draft for this tab only, so a refresh doesn't lose a half-finished application.
   useEffect(() => {
-    if (!done && started.current) sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ v: { ...v, website: "" }, heard, step }));
-  }, [v, heard, step, done]);
+    if (!done && started.current) sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ v: { ...v, website: "" }, heard, step, who }));
+  }, [v, heard, step, done, who]);
 
   const startedTracked = useRef(false);
   const touched = () => {
@@ -82,7 +85,7 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
   const bad = (f: string) => (err?.field === f ? true : undefined);
   const fieldErr = (f: string) => err?.field === f ? <span className="ferr" id={`${f}-err`} role="alert">{err.error}</span> : null;
 
-  const payload = () => ({ ...v, heard_from: heard, consent, ref: refCode, source, t: started.current });
+  const payload = () => ({ ...v, heard_from: heard, consent, ref: refCode, source, applied_by: who, t: started.current });
 
   function focusField(f: string) {
     if (OPTIONAL_DETAILS.includes(f)) setMore(true);
@@ -136,7 +139,7 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
         if (data.field) { setStep(STEP_OF[data.field] ?? step); focusField(data.field); }
         return;
       }
-      track("submit_ok", step);
+      track("submit_ok", step, who);
       localStorage.setItem("jd_code", data.code);
       sessionStorage.removeItem(DRAFT_KEY);
       setDone({ code: data.code, status: data.status });
@@ -149,6 +152,7 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
     }
   }
 
+  const genderOpts: Opt[] = par ? GENDERS.map((g) => ({ ...g, label: g.value === "man" ? "Son" : "Daughter" })) : GENDERS;
   const choices = (name: keyof Values, opts: Opt[], cols = 2) => (
     <div className={`opts c${cols}`} role="radiogroup" id={`f-${name}`} tabIndex={-1}
       aria-labelledby={`l-${name}`} aria-invalid={bad(name)} aria-describedby={err?.field === name ? `${name}-err` : undefined}>
@@ -166,7 +170,7 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
     return (
       <div className="card" ref={box} role="status">
         <p className="small" style={{ margin: 0, fontWeight: 600 }}>
-          {s ? `Thank you, ${s.first_name}.` : "Welcome back."} Your application is in.
+          {s ? (par ? `Thank you. ${s.first_name}'s application is in.` : `Thank you, ${s.first_name}. Your application is in.`) : "Welcome back. Your application is in."}
         </p>
         <h3 style={{ marginTop: 12 }}>Every application is read by a person.</h3>
         <p className="small">
@@ -201,27 +205,39 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
       <div className="fields">
         {step === 0 && <>
           <div className="f full">
-            <span className="lab" id="l-gender">I am a</span>
-            {choices("gender", GENDERS)}
+            <span className="lab" id="l-who">Who's applying?</span>
+            <div className="opts c2" role="radiogroup" aria-labelledby="l-who">
+              {([["self", "Myself"], ["parent", "My son or daughter (I'm a parent)"]] as const).map(([val, label]) => (
+                <label key={val} className={who === val ? "opt on" : "opt"}>
+                  <input type="radio" name="who" value={val} checked={who === val} onChange={() => { touched(); setWho(val); }} />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+            {par && <span className="hint">Fill this in with your son's or daughter's details. We'll ask for your own phone number and email at the end.</span>}
+          </div>
+          <div className="f full">
+            <span className="lab" id="l-gender">{par ? "Applying for my" : "I am a"}</span>
+            {choices("gender", genderOpts)}
             {fieldErr("gender")}
           </div>
           <div className="f">
-            <label htmlFor="f-first_name">First name</label>
+            <label htmlFor="f-first_name">{par ? "Their first name" : "First name"}</label>
             <input id="f-first_name" autoComplete="given-name" value={v.first_name} onChange={set("first_name")} aria-invalid={bad("first_name")} maxLength={40} />
             {fieldErr("first_name")}
           </div>
           <div className="f">
-            <label htmlFor="f-last_name">Last name</label>
+            <label htmlFor="f-last_name">{par ? "Their last name" : "Last name"}</label>
             <input id="f-last_name" autoComplete="family-name" value={v.last_name} onChange={set("last_name")} aria-invalid={bad("last_name")} maxLength={40} />
             {fieldErr("last_name")}
           </div>
           <div className="f">
-            <label htmlFor="f-date_of_birth">Date of birth</label>
+            <label htmlFor="f-date_of_birth">{par ? "Their date of birth" : "Date of birth"}</label>
             <input id="f-date_of_birth" type="date" autoComplete="bday" value={v.date_of_birth} onChange={set("date_of_birth")} aria-invalid={bad("date_of_birth")} min="1985-01-01" max={new Date().toISOString().slice(0, 10)} />
             {fieldErr("date_of_birth")}
           </div>
           <div className="f">
-            <label htmlFor="f-city">City you live in</label>
+            <label htmlFor="f-city">{par ? "City they live in" : "City you live in"}</label>
             <select id="f-city" value={v.city} onChange={set("city")} aria-invalid={bad("city")}>
               <option value="" disabled>Choose</option>
               {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -240,22 +256,22 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
 
         {step === 1 && <>
           <div className="f full">
-            <span className="lab" id="l-community">I am a</span>
+            <span className="lab" id="l-community">Community</span>
             {choices("community", COMMUNITIES, 3)}
             {fieldErr("community")}
           </div>
           <div className="f full">
-            <span className="lab" id="l-sect">Type of Jain</span>
+            <span className="lab" id="l-sect">Sect</span>
             {choices("sect", SECTS, 3)}
             {fieldErr("sect")}
           </div>
           <div className="f full">
-            <span className="lab" id="l-diet">How do you dine?</span>
+            <span className="lab" id="l-diet">Diet</span>
             {choices("diet", DIETS)}
             {fieldErr("diet")}
           </div>
           <div className="f full">
-            <span className="lab" id="l-timeline">Ideal timeline for marriage</span>
+            <span className="lab" id="l-timeline">{par ? "When are they hoping to marry?" : "When are you hoping to marry?"}</span>
             {choices("timeline", TIMELINES)}
             {fieldErr("timeline")}
           </div>
@@ -263,13 +279,13 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
 
         {step === 2 && <>
           <div className="f full">
-            <label htmlFor="f-instagram">Instagram handle</label>
+            <label htmlFor="f-instagram">{par ? "Their Instagram handle" : "Instagram handle"}</label>
             <input id="f-instagram" placeholder="@yourhandle" autoCapitalize="none" autoCorrect="off" value={v.instagram} onChange={set("instagram")} aria-invalid={bad("instagram")} aria-describedby="ig-hint" maxLength={80} />
-            <span className="hint" id="ig-hint">Only to confirm you're a real person. A private account is fine; we may send a follow request. We never post or message from it.</span>
+            <span className="hint" id="ig-hint">Only to confirm {par ? "they're" : "you're"} a real person. A private account is fine; we may send a follow request. We never post or message from it.</span>
             {fieldErr("instagram")}
           </div>
           <div className="f full">
-            <label htmlFor="f-linkedin">LinkedIn profile link <em>(optional)</em></label>
+            <label htmlFor="f-linkedin">{par ? "Their LinkedIn" : "LinkedIn"} profile link <em>(optional)</em></label>
             <input id="f-linkedin" type="url" inputMode="url" placeholder="linkedin.com/in/yourname" autoCapitalize="none" autoCorrect="off" value={v.linkedin} onChange={set("linkedin")} aria-invalid={bad("linkedin")} maxLength={200} />
             {fieldErr("linkedin")}
           </div>
@@ -298,13 +314,13 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
                 {fieldErr("university")}
               </div>
               <div className="f full">
-                <label htmlFor="f-work">What do you do?</label>
+                <label htmlFor="f-work">{par ? "What do they do?" : "What do you do?"}</label>
                 <textarea id="f-work" rows={2} placeholder="e.g. I run a small design studio, and help with our family textile business in Surat." value={v.work} onChange={set("work")} aria-invalid={bad("work")} maxLength={400} />
                 {fieldErr("work")}
               </div>
               <div className="f full">
-                <label htmlFor="f-interests">How do you spend your time?</label>
-                <textarea id="f-interests" rows={2} placeholder="e.g. Badminton on weekends, baking, a trek to Palitana every winter." value={v.interests} onChange={set("interests")} aria-invalid={bad("interests")} maxLength={400} />
+                <label htmlFor="f-interests">{par ? "How do they spend their time?" : "How do you spend your time?"}</label>
+                <textarea id="f-interests" rows={2} placeholder="e.g. Badminton on weekends, baking, a big trip every winter." value={v.interests} onChange={set("interests")} aria-invalid={bad("interests")} maxLength={400} />
                 {fieldErr("interests")}
               </div>
             </div>
@@ -325,12 +341,12 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
 
         {step === 3 && <>
           <div className="f full">
-            <label htmlFor="f-email">Email</label>
+            <label htmlFor="f-email">{par ? "Your email" : "Email"}</label>
             <input id="f-email" type="email" autoComplete="email" inputMode="email" value={v.email} onChange={set("email")} aria-invalid={bad("email")} maxLength={200} />
             {fieldErr("email")}
           </div>
           <div className="f full">
-            <label htmlFor="f-whatsapp">WhatsApp number</label>
+            <label htmlFor="f-whatsapp">{par ? "Your WhatsApp number" : "WhatsApp number"}</label>
             <div className="phone-in">
               <span aria-hidden="true">+91</span>
               <input id="f-whatsapp" type="tel" autoComplete="tel-national" inputMode="tel" placeholder="98765 43210" value={v.whatsapp} onChange={set("whatsapp")} aria-invalid={bad("whatsapp")} aria-describedby="wa-hint" maxLength={20} />
@@ -350,11 +366,19 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
       {last && <>
         <label className="consent">
           <input id="f-consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-invalid={bad("consent")} />
-          <span>
-            I'm a Jain aged 18 to 35, my answers are true, and I agree that jain.dating may review my application, check my Instagram
-            and LinkedIn, and contact me on WhatsApp and email about it, as set out in the{" "}
-            <Link href="/privacy" target="_blank">privacy notice</Link>. I can ask for my details to be deleted at any time.
-          </span>
+          {par ? (
+            <span>
+              I'm their parent. They know about this application and are happy for me to apply. The answers are true, and I agree that
+              jain.dating may review it, check their Instagram and LinkedIn, and contact me on WhatsApp and email about it, as set out in the{" "}
+              <Link href="/privacy" target="_blank">privacy notice</Link>. Either of us can ask for these details to be deleted at any time.
+            </span>
+          ) : (
+            <span>
+              I'm a Jain aged 18 to 35, my answers are true, and I agree that jain.dating may review my application, check my Instagram
+              and LinkedIn, and contact me on WhatsApp and email about it, as set out in the{" "}
+              <Link href="/privacy" target="_blank">privacy notice</Link>. I can ask for my details to be deleted at any time.
+            </span>
+          )}
         </label>
         {fieldErr("consent")}
       </>}

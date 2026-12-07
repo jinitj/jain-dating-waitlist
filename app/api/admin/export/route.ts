@@ -16,7 +16,7 @@ export async function GET() {
   const rows = await allSignups();
   const cols: [string, (r: Signup) => unknown][] = [
     ["Applied", (r) => r.created_at], ["Status", (r) => r.status], ["Reviewed at", (r) => r.reviewed_at], ["Review note", (r) => r.review_note],
-    ["Name", (r) => r.name], ["Gender", (r) => r.gender], ["Date of birth", (r) => r.date_of_birth], ["Age", (r) => r.age_bracket],
+    ["Applied by", (r) => r.applied_by ?? "self"], ["Name", (r) => r.name], ["Gender", (r) => r.gender], ["Date of birth", (r) => r.date_of_birth], ["Age", (r) => r.age_bracket],
     ["Height (cm)", (r) => r.height_cm], ["Community", (r) => r.community], ["Sect", (r) => r.sect], ["Diet", (r) => r.diet],
     ["City", (r) => r.city], ["Hometown", (r) => r.hometown], ["Education", (r) => r.education_level], ["University", (r) => r.university],
     ["Work", (r) => r.work], ["Timeline", (r) => r.timeline], ["Interests", (r) => r.interests],

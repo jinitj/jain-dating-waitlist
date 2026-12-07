@@ -39,6 +39,9 @@ export default function Privacy() {
           <li><strong>What you type in the form:</strong> name, gender, date of birth, Jain community and sect, diet, current city, your
             marriage timeline, Instagram handle, email and WhatsApp number; and, only if you choose to add them, height, hometown, education,
             a line about your work, interests, LinkedIn profile and how you heard about us.</li>
+          <li><strong>If a parent applies for you:</strong> the details they give about you, plus their own email and WhatsApp number, which
+            we use to reach them. Before you are matched with anyone, we contact you to confirm you want to join. If you don't, we delete the
+            application.</li>
           <li><strong>Review details:</strong> whether your application is under review, approved, waitlisted or declined, when we decided, and a short private note from the reviewer.</li>
           <li><strong>Waitlist details:</strong> when you applied, your invite code, who invited you (if anyone), how many friends joined with your link, and a record of your consent with its time.</li>
           <li><strong>Basic technical logs</strong> kept by our hosting provider for security, such as IP address and browser type.</li>
