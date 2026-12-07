@@ -6,6 +6,7 @@ export type Application = {
   education_level: string | null; university: string | null; work: string | null; timeline: string; interests: string | null;
   instagram: string; linkedin: string | null; heard_from: string[];
   email: string; whatsapp: string; ref: string | null; source: string | null;
+  applied_by: "self" | "parent";
 };
 
 // Which step of the form each field lives on, so the form can jump back to a field the server rejects.
@@ -134,6 +135,7 @@ export function validateApplication(body: Record<string, unknown>, onlyStep?: nu
 
   const ref = /^[A-Za-z0-9]{6}$/.test(str(body.ref)) ? str(body.ref).toUpperCase() : null;
   const source = str(body.source).slice(0, 40) || null;
+  const applied_by = str(body.applied_by) === "parent" ? "parent" : "self";
 
   return {
     ok: true,
@@ -141,7 +143,7 @@ export function validateApplication(body: Record<string, unknown>, onlyStep?: nu
       first_name, last_name, gender, date_of_birth, age_bracket, height_cm, community, sect, diet, city,
       hometown: hometown || null, education_level, university: university || null, work: work || null,
       timeline, interests: interests || null,
-      instagram: ig || "", linkedin: li || null, heard_from, email, whatsapp: whatsapp ?? "", ref, source,
+      instagram: ig || "", linkedin: li || null, heard_from, email, whatsapp: whatsapp ?? "", ref, source, applied_by,
     },
   };
 }

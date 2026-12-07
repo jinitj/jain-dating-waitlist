@@ -154,6 +154,7 @@ function Applicant({ r, back, next }: { r: Signup; back: string; next: string })
   const facts: [string, string | null | undefined][] = [
     ["Community", [labelOf(COMMUNITIES, r.community), labelOf(SECTS, r.sect)].filter(Boolean).join(" · ")],
     ["Diet", labelOf(DIETS, r.diet)],
+    ["Applied by", r.applied_by === "parent" ? "A parent (contact details are the parent's)" : ""],
     ["Lives in", r.city],
     ["Home", r.hometown],
     ["Education", [labelOf(EDUCATION, r.education_level), r.university].filter(Boolean).join(" · ")],

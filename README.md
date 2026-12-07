@@ -41,7 +41,7 @@ City counts appear on the page once the list reaches `PUBLIC_COUNT_MIN` people (
 ## Setup
 
 1. Supabase: create a project in **South Asia (Mumbai)**, open SQL Editor, paste all of `supabase/schema.sql` and run it, then do the same with `supabase/applications.sql`. On an existing project, run only `supabase/applications.sql`; it keeps everyone already on the list.
-   Then run `supabase/funnel.sql` too: it turns on the anonymous visitor funnel on `/admin` (visits, Apply clicks, each form step, submits, shares, by source).
+   Then run `supabase/parents.sql` (marks applications made by a parent for their son or daughter) and `supabase/funnel.sql`: it turns on the anonymous visitor funnel on `/admin` (visits, Apply clicks, each form step, submits, shares, by source).
 2. Vercel: import this repository and add the environment variables from `.env.example`.
 3. Point the domain at Vercel under Project › Settings › Domains.
 

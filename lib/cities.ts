@@ -31,7 +31,7 @@ export const CITY_PAGES: CityPage[] = [
     ],
     areas: ["Walkeshwar and Malabar Hill", "Ghatkopar", "Borivali and Kandivali", "Mulund", "Bandra and Juhu", "Navi Mumbai"],
     dateIdeas: [
-      "A sunset walk on Marine Drive, done before chauvihar.",
+      "A sunset walk on Marine Drive, then pav bhaji on the way home.",
       "A gallery afternoon in Kala Ghoda, then Jain chaat that doesn't need negotiating.",
       "An early morning at Sanjay Gandhi National Park, with a stop at the Kanheri Caves.",
     ],
