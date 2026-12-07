@@ -6,6 +6,7 @@ import {
   CITIES, COMMUNITIES, DIETS, EDUCATION, GENDERS, HEARD_FROM, HEIGHTS, OFFICIAL_DOMAIN, SECTS, TIMELINES,
 } from "@/lib/site";
 import { STEP_OF, validateApplication } from "@/lib/validate";
+import { track } from "@/lib/track";
 
 type Status = { place: number; total: number; referrals: number; first_name: string };
 type Done = { code: string; status: Status | null };
@@ -23,24 +24,32 @@ const empty = {
 type Values = typeof empty;
 
 const STEPS = [
-  { title: "The basics", note: "A few basics to help us find your person." },
+  { title: "The basics", note: "We open city by city, so this tells us where to begin." },
   { title: "Your Jain background", note: "So we can introduce you to people who share your background and values." },
-  { title: "Where you are", note: "We open city by city, so this tells us where to begin." },
-  { title: "Study and work", note: "So we can connect you with people on a similar wavelength." },
-  { title: "What you're looking for", note: "jain.dating is for people who are serious about finding a partner." },
   { title: "Verify it's you", note: "Every application is read by a person. Your Instagram helps us confirm you're real." },
-  { title: "How we'll reach you", note: "Used to verify you and tell you our decision. Never shown to other members." },
+  { title: "How we'll reach you", note: "Used to tell you our decision. Never shown to other members." },
 ];
+
+// Pre-tick "how did you hear about us" from the link they arrived on (jain.dating/ig, /wa, ?utm_source=...).
+function heardFromSource(source: string | null): string[] {
+  const s = (source ?? "").toLowerCase();
+  if (s.startsWith("ig") || s.includes("instagram")) return ["instagram"];
+  if (s.startsWith("wa") || s.includes("whatsapp")) return ["whatsapp"];
+  if (s.includes("google") || s === "search") return ["search"];
+  return [];
+}
 const DRAFT_KEY = "jd_application_draft";
+const OPTIONAL_DETAILS = ["height_cm", "hometown", "education_level", "university", "work", "interests"];
 
 export default function JoinForm({ refCode, source }: { refCode: string | null; source: string | null }) {
   const [v, setV] = useState<Values>(empty);
-  const [heard, setHeard] = useState<string[]>(refCode ? ["member"] : []);
+  const [heard, setHeard] = useState<string[]>(refCode ? ["member"] : heardFromSource(source));
   const [consent, setConsent] = useState(false);
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<{ field?: string; error: string } | null>(null);
   const [done, setDone] = useState<Done | null>(null);
+  const [more, setMore] = useState(false);
   const started = useRef<number>(0);
   const box = useRef<HTMLFormElement & HTMLDivElement>(null);
 
@@ -59,15 +68,24 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
     if (!done && started.current) sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ v: { ...v, website: "" }, heard, step }));
   }, [v, heard, step, done]);
 
-  const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+  const startedTracked = useRef(false);
+  const touched = () => {
+    if (startedTracked.current) return;
+    startedTracked.current = true;
+    track("form_start");
+  };
+  const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    touched();
     setV((s) => ({ ...s, [k]: e.target.value }));
-  const choose = (k: keyof Values, val: string) => setV((s) => ({ ...s, [k]: val }));
+  };
+  const choose = (k: keyof Values, val: string) => { touched(); setV((s) => ({ ...s, [k]: val })); };
   const bad = (f: string) => (err?.field === f ? true : undefined);
   const fieldErr = (f: string) => err?.field === f ? <span className="ferr" id={`${f}-err`} role="alert">{err.error}</span> : null;
 
   const payload = () => ({ ...v, heard_from: heard, consent, ref: refCode, source, t: started.current });
 
   function focusField(f: string) {
+    if (OPTIONAL_DETAILS.includes(f)) setMore(true);
     setTimeout(() => {
       const el = document.getElementById(`f-${f}`) as HTMLElement | null;
       el?.focus();
@@ -86,7 +104,8 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
 
   function next() {
     const r = validateApplication(payload(), step);
-    if (!r.ok) { setErr({ field: r.field, error: r.error }); focusField(r.field); return; }
+    if (!r.ok) { setErr({ field: r.field, error: r.error }); focusField(r.field); track("step_error", step, r.field); return; }
+    track("step_done", step);
     goTo(step + 1);
   }
 
@@ -103,6 +122,7 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
       return;
     }
     setBusy(true);
+    track("submit", step);
     try {
       const res = await fetch("/api/join", {
         method: "POST",
@@ -111,15 +131,18 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        track("submit_error", step, data.field || String(res.status));
         setErr({ field: data.field, error: data.error || "Something went wrong. Please try again." });
         if (data.field) { setStep(STEP_OF[data.field] ?? step); focusField(data.field); }
         return;
       }
+      track("submit_ok", step);
       localStorage.setItem("jd_code", data.code);
       sessionStorage.removeItem(DRAFT_KEY);
       setDone({ code: data.code, status: data.status });
       setTimeout(() => box.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     } catch {
+      track("submit_error", step, "network");
       setErr({ error: "We couldn't reach the server. Check your connection and try again." });
     } finally {
       setBusy(false);
@@ -148,11 +171,11 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
         <h3 style={{ marginTop: 12 }}>Every application is read by a person.</h3>
         <p className="small">
           We review applications by hand, in the order of the list. When we've read yours, we'll write on WhatsApp or email.
-          {s ? ` You're #${s.place.toLocaleString("en-IN")} of ${s.total.toLocaleString("en-IN")} in line for review.` : ""}
+          {s ? ` You're #${s.place.toLocaleString("en-IN")} in line for review.` : ""}
         </p>
         <p className="notice">We'll only ever contact you from an <b>@{OFFICIAL_DOMAIN}</b> email address or our verified WhatsApp. We will never ask you for money or a password.</p>
         <h3 style={{ marginTop: 22 }}>Move up the list</h3>
-        <p className="small">Each friend who applies with your link moves you ahead of everyone who hasn't shared theirs.</p>
+        <p className="small">Each friend who applies with your link moves you ahead of everyone who hasn't shared theirs. The more people from your city apply, the sooner we open there.</p>
         <ShareBox code={done.code} />
         <p className="small" style={{ marginTop: 18 }}>
           Check your application any time: <Link href={`/status/${done.code}`}>jain.dating/status/{done.code}</Link>
@@ -198,13 +221,21 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
             {fieldErr("date_of_birth")}
           </div>
           <div className="f">
-            <label htmlFor="f-height_cm">Height</label>
-            <select id="f-height_cm" value={v.height_cm} onChange={set("height_cm")} aria-invalid={bad("height_cm")}>
+            <label htmlFor="f-city">City you live in</label>
+            <select id="f-city" value={v.city} onChange={set("city")} aria-invalid={bad("city")}>
               <option value="" disabled>Choose</option>
-              {HEIGHTS.map((h) => <option key={h.value} value={h.value}>{h.label}</option>)}
+              {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              <option value="Other">Somewhere else</option>
             </select>
-            {fieldErr("height_cm")}
+            {fieldErr("city")}
           </div>
+          {v.city === "Other" && (
+            <div className="f full">
+              <label htmlFor="f-city_other">Which city?</label>
+              <input id="f-city_other" autoComplete="address-level2" placeholder="e.g. Udaipur, or London, UK" value={v.city_other} onChange={set("city_other")} aria-invalid={bad("city_other")} maxLength={60} />
+              {fieldErr("city_other")}
+            </div>
+          )}
         </>}
 
         {step === 1 && <>
@@ -223,70 +254,18 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
             {choices("diet", DIETS)}
             {fieldErr("diet")}
           </div>
+          <div className="f full">
+            <span className="lab" id="l-timeline">Ideal timeline for marriage</span>
+            {choices("timeline", TIMELINES)}
+            {fieldErr("timeline")}
+          </div>
         </>}
 
         {step === 2 && <>
           <div className="f full">
-            <label htmlFor="f-city">Which city do you live in now?</label>
-            <select id="f-city" value={v.city} onChange={set("city")} aria-invalid={bad("city")}>
-              <option value="" disabled>Choose</option>
-              {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
-              <option value="Other">Somewhere else</option>
-            </select>
-            {fieldErr("city")}
-          </div>
-          {v.city === "Other" && (
-            <div className="f full">
-              <label htmlFor="f-city_other">Which city?</label>
-              <input id="f-city_other" autoComplete="address-level2" placeholder="e.g. Udaipur, or London, UK" value={v.city_other} onChange={set("city_other")} aria-invalid={bad("city_other")} maxLength={60} />
-              {fieldErr("city_other")}
-            </div>
-          )}
-          <div className="f full">
-            <label htmlFor="f-hometown">Where is home for you?</label>
-            <input id="f-hometown" placeholder="e.g. Jodhpur, Rajasthan" value={v.hometown} onChange={set("hometown")} aria-invalid={bad("hometown")} maxLength={60} />
-            <span className="hint">The place your family calls home, if it's different.</span>
-            {fieldErr("hometown")}
-          </div>
-        </>}
-
-        {step === 3 && <>
-          <div className="f full">
-            <span className="lab" id="l-education_level">Highest level of education</span>
-            {choices("education_level", EDUCATION, 3)}
-            {fieldErr("education_level")}
-          </div>
-          <div className="f full">
-            <label htmlFor="f-university">University or institution, and field of study</label>
-            <input id="f-university" placeholder="e.g. NMIMS Mumbai, Finance" value={v.university} onChange={set("university")} aria-invalid={bad("university")} maxLength={200} />
-            {fieldErr("university")}
-          </div>
-          <div className="f full">
-            <label htmlFor="f-work">What do you do?</label>
-            <textarea id="f-work" rows={3} placeholder="e.g. I run a small design studio, and help with our family textile business in Surat." value={v.work} onChange={set("work")} aria-invalid={bad("work")} maxLength={400} />
-            <span className="hint">Short and sweet: a line or two about your work.</span>
-            {fieldErr("work")}
-          </div>
-        </>}
-
-        {step === 4 && <>
-          <div className="f full">
-            <span className="lab" id="l-timeline">What's your ideal timeline for marriage?</span>
-            {choices("timeline", TIMELINES)}
-            {fieldErr("timeline")}
-          </div>
-          <div className="f full">
-            <label htmlFor="f-interests">How do you spend your time? <em>(optional)</em></label>
-            <textarea id="f-interests" rows={3} placeholder="e.g. Badminton on weekends, baking, a trek to Palitana every winter, 14 countries and counting." value={v.interests} onChange={set("interests")} aria-invalid={bad("interests")} maxLength={400} />
-            {fieldErr("interests")}
-          </div>
-        </>}
-
-        {step === 5 && <>
-          <div className="f full">
             <label htmlFor="f-instagram">Instagram handle</label>
             <input id="f-instagram" placeholder="@yourhandle" autoCapitalize="none" autoCorrect="off" value={v.instagram} onChange={set("instagram")} aria-invalid={bad("instagram")} aria-describedby="ig-hint" maxLength={80} />
-            <span className="hint" id="ig-hint">So we can verify you. A private account is fine; we may send a follow request.</span>
+            <span className="hint" id="ig-hint">Only to confirm you're a real person. A private account is fine; we may send a follow request. We never post or message from it.</span>
             {fieldErr("instagram")}
           </div>
           <div className="f full">
@@ -294,8 +273,44 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
             <input id="f-linkedin" type="url" inputMode="url" placeholder="linkedin.com/in/yourname" autoCapitalize="none" autoCorrect="off" value={v.linkedin} onChange={set("linkedin")} aria-invalid={bad("linkedin")} maxLength={200} />
             {fieldErr("linkedin")}
           </div>
-          <fieldset className="f full" id="f-heard_from" tabIndex={-1} aria-invalid={bad("heard_from")}>
-            <legend className="lab">How did you hear about jain.dating?</legend>
+          <details className="f full more" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
+            <summary>Optional: add a few details to be reviewed sooner</summary>
+            <div className="fields" style={{ marginTop: 12 }}>
+              <div className="f">
+                <label htmlFor="f-height_cm">Height</label>
+                <select id="f-height_cm" value={v.height_cm} onChange={set("height_cm")} aria-invalid={bad("height_cm")}>
+                  <option value="">Choose</option>
+                  {HEIGHTS.map((h) => <option key={h.value} value={h.value}>{h.label}</option>)}
+                </select>
+              </div>
+              <div className="f">
+                <label htmlFor="f-hometown">Hometown</label>
+                <input id="f-hometown" placeholder="e.g. Jodhpur" value={v.hometown} onChange={set("hometown")} aria-invalid={bad("hometown")} maxLength={60} />
+                {fieldErr("hometown")}
+              </div>
+              <div className="f full">
+                <span className="lab" id="l-education_level">Highest level of education</span>
+                {choices("education_level", EDUCATION, 3)}
+              </div>
+              <div className="f full">
+                <label htmlFor="f-university">University and field of study</label>
+                <input id="f-university" placeholder="e.g. NMIMS Mumbai, Finance" value={v.university} onChange={set("university")} aria-invalid={bad("university")} maxLength={200} />
+                {fieldErr("university")}
+              </div>
+              <div className="f full">
+                <label htmlFor="f-work">What do you do?</label>
+                <textarea id="f-work" rows={2} placeholder="e.g. I run a small design studio, and help with our family textile business in Surat." value={v.work} onChange={set("work")} aria-invalid={bad("work")} maxLength={400} />
+                {fieldErr("work")}
+              </div>
+              <div className="f full">
+                <label htmlFor="f-interests">How do you spend your time?</label>
+                <textarea id="f-interests" rows={2} placeholder="e.g. Badminton on weekends, baking, a trek to Palitana every winter." value={v.interests} onChange={set("interests")} aria-invalid={bad("interests")} maxLength={400} />
+                {fieldErr("interests")}
+              </div>
+            </div>
+          </details>
+          <fieldset className="f full" id="f-heard_from" tabIndex={-1}>
+            <legend className="lab">How did you hear about jain.dating? <em className="hint">(optional)</em></legend>
             <div className="opts c2">
               {HEARD_FROM.map((o) => (
                 <label key={o.value} className={heard.includes(o.value) ? "opt on" : "opt"}>
@@ -305,11 +320,10 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
                 </label>
               ))}
             </div>
-            {fieldErr("heard_from")}
           </fieldset>
         </>}
 
-        {step === 6 && <>
+        {step === 3 && <>
           <div className="f full">
             <label htmlFor="f-email">Email</label>
             <input id="f-email" type="email" autoComplete="email" inputMode="email" value={v.email} onChange={set("email")} aria-invalid={bad("email")} maxLength={200} />
@@ -350,7 +364,7 @@ export default function JoinForm({ refCode, source }: { refCode: string | null; 
         <button className="btn acc" type="submit" disabled={busy}>
           {last ? (busy ? "Sending…" : "Submit my application") : "Continue"}
         </button>
-        {step === 0 && <span className="small">About 3 minutes. Every application is read by a person.</span>}
+        {step === 0 && <span className="small">About 2 minutes. Free. Every application is read by a person.</span>}
       </div>
       {err && !err.field && <div className="formerr" role="alert">{err.error}</div>}
     </form>

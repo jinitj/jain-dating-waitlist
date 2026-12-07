@@ -1,22 +1,21 @@
 import { CITIES, COMMUNITIES, DIETS, EDUCATION, GENDERS, HEARD_FROM, HEIGHTS, SECTS, TIMELINES } from "./site";
 
 export type Application = {
-  first_name: string; last_name: string; gender: string; date_of_birth: string; age_bracket: string; height_cm: number;
-  community: string; sect: string; diet: string; city: string; hometown: string;
-  education_level: string; university: string; work: string; timeline: string; interests: string | null;
+  first_name: string; last_name: string; gender: string; date_of_birth: string; age_bracket: string; height_cm: number | null;
+  community: string; sect: string; diet: string; city: string; hometown: string | null;
+  education_level: string | null; university: string | null; work: string | null; timeline: string; interests: string | null;
   instagram: string; linkedin: string | null; heard_from: string[];
   email: string; whatsapp: string; ref: string | null; source: string | null;
 };
 
 // Which step of the form each field lives on, so the form can jump back to a field the server rejects.
+// Four short steps. Everything on step 2 except Instagram is optional, so a cold visitor can apply in about two minutes.
 export const STEP_OF: Record<string, number> = {
-  gender: 0, first_name: 0, last_name: 0, date_of_birth: 0, height_cm: 0,
-  community: 1, sect: 1, diet: 1,
-  city: 2, city_other: 2, hometown: 2,
-  education_level: 3, university: 3, work: 3,
-  timeline: 4, interests: 4,
-  instagram: 5, linkedin: 5, heard_from: 5,
-  email: 6, whatsapp: 6, consent: 6,
+  gender: 0, first_name: 0, last_name: 0, date_of_birth: 0, city: 0, city_other: 0,
+  community: 1, sect: 1, diet: 1, timeline: 1,
+  instagram: 2, linkedin: 2, heard_from: 2,
+  height_cm: 2, hometown: 2, education_level: 2, university: 2, work: 2, interests: 2,
+  email: 3, whatsapp: 3, consent: 3,
 };
 
 export function normalisePhone(raw: string): string | null {
@@ -88,8 +87,6 @@ export function validateApplication(body: Record<string, unknown>, onlyStep?: nu
   if (on("date_of_birth") && age === null) return fail("date_of_birth", "Please enter your date of birth.");
   const age_bracket = age === null ? "" : ageBracket(age) ?? "";
   if (on("date_of_birth") && !age_bracket) return fail("date_of_birth", "jain.dating is for Jains aged 18 to 35 for now.");
-  const height_cm = Number(pick(HEIGHTS, body.height_cm));
-  if (on("height_cm") && !height_cm) return fail("height_cm", "Please choose your height.");
 
   const community = pick(COMMUNITIES, body.community);
   if (on("community") && !community) return fail("community", "Please choose one.");
@@ -103,19 +100,20 @@ export function validateApplication(body: Record<string, unknown>, onlyStep?: nu
   else if (!CITIES.includes(city)) city = "";
   if (on("city") && (city.length < 2 || city.length > 60))
     return fail(str(body.city) === "Other" ? "city_other" : "city", "Please tell us which city you live in.");
-  const hometown = oneLine(body.hometown);
-  if (on("hometown") && (hometown.length < 2 || hometown.length > 60)) return fail("hometown", "Please tell us where home is.");
-
-  const education_level = pick(EDUCATION, body.education_level);
-  if (on("education_level") && !education_level) return fail("education_level", "Please choose one.");
-  const university = oneLine(body.university);
-  if (on("university") && (university.length < 2 || university.length > 200))
-    return fail("university", "Please add your university or institution, and what you studied.");
-  const work = str(body.work);
-  if (on("work") && (work.length < 2 || work.length > 400)) return fail("work", "Please tell us, in a line or two, what you do.");
 
   const timeline = pick(TIMELINES, body.timeline);
   if (on("timeline") && !timeline) return fail("timeline", "Please choose one.");
+
+  // Optional details: checked only when given.
+  const height_cm = Number(pick(HEIGHTS, body.height_cm)) || null;
+  const hometown = oneLine(body.hometown);
+  if (on("hometown") && hometown && (hometown.length < 2 || hometown.length > 60)) return fail("hometown", "Please keep this to a town or city.");
+  const education_level = pick(EDUCATION, body.education_level) || null;
+  const university = oneLine(body.university);
+  if (on("university") && university && (university.length < 2 || university.length > 200))
+    return fail("university", "Please keep this under 200 characters.");
+  const work = str(body.work);
+  if (on("work") && work && (work.length < 2 || work.length > 400)) return fail("work", "Please keep this under 400 characters.");
   const interests = str(body.interests);
   if (on("interests") && interests.length > 400) return fail("interests", "Please keep this under 400 characters.");
 
@@ -125,7 +123,6 @@ export function validateApplication(body: Record<string, unknown>, onlyStep?: nu
   if (on("linkedin") && li === false) return fail("linkedin", "Please paste your LinkedIn profile link, like linkedin.com/in/yourname.");
   const heardRaw = Array.isArray(body.heard_from) ? body.heard_from : [];
   const heard_from = HEARD_FROM.map((o) => o.value).filter((v) => heardRaw.includes(v));
-  if (on("heard_from") && heard_from.length === 0) return fail("heard_from", "Please tick at least one.");
 
   const email = str(body.email).toLowerCase();
   if (on("email") && (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)))
@@ -141,8 +138,9 @@ export function validateApplication(body: Record<string, unknown>, onlyStep?: nu
   return {
     ok: true,
     value: {
-      first_name, last_name, gender, date_of_birth, age_bracket, height_cm, community, sect, diet, city, hometown,
-      education_level, university, work, timeline, interests: interests || null,
+      first_name, last_name, gender, date_of_birth, age_bracket, height_cm, community, sect, diet, city,
+      hometown: hometown || null, education_level, university: university || null, work: work || null,
+      timeline, interests: interests || null,
       instagram: ig || "", linkedin: li || null, heard_from, email, whatsapp: whatsapp ?? "", ref, source,
     },
   };

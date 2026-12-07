@@ -219,3 +219,8 @@ nav.crumbs{position:static;background:none;backdrop-filter:none;border:0;font-si
 .footlinks li{padding:4px 0}
 .footlinks a{text-decoration:none}.footlinks a:hover{color:var(--ink)}
 .footlinks ul.cols{columns:2;column-gap:20px}
+/* optional details on the application, and share buttons */
+details.more{border:1px dashed var(--line);border-radius:14px;padding:12px 14px}
+details.more summary{cursor:pointer;font-weight:600;font-size:14px}
+details.more summary{padding:4px 0;font-size:14px;border:0}
+.share-row{display:flex;flex-wrap:wrap;gap:10px}

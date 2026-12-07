@@ -19,7 +19,7 @@ export default async function StatusPage({ params }: { params: Promise<{ code: s
         {!s ? (
           <>
             <h1>We couldn't find that <i>link</i></h1>
-            <p>Check that you copied the whole link. If you haven't applied yet, it takes about three minutes.</p>
+            <p>Check that you copied the whole link. If you haven't applied yet, it takes about two minutes.</p>
             <Link className="btn acc" href="/#join">Apply to jain.dating</Link>
           </>
         ) : s.invited || s.status === "approved" ? (
