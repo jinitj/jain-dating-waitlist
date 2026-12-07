@@ -3,6 +3,7 @@ import { isAdmin } from "@/lib/admin";
 import { allSignups, type Signup } from "@/lib/signups";
 import { COMMUNITIES, DIETS, EDUCATION, GENDERS, HEARD_FROM, HEIGHTS, SECTS, STATUSES, TIMELINES, labelOf } from "@/lib/site";
 import { ageOn } from "@/lib/validate";
+import { getFunnel, type Funnel } from "@/lib/funnel";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Applications admin", robots: { index: false, follow: false } };
@@ -40,6 +41,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
   }
 
   let rows;
+  const funnel = await getFunnel(Number(sp.days) > 0 ? Math.min(Number(sp.days), 90) : 14).catch(() => null);
   try {
     rows = await allSignups();
   } catch (e) {
@@ -112,6 +114,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
         <div><span>By age</span>{ages.map(([k, n]) => <div key={k} style={{ padding: 0, background: "none", minWidth: 0 }}>{k}: <strong>{n}</strong></div>)}</div>
         <div><span>By source</span>{sources.slice(0, 8).map(([k, n]) => <div key={k} style={{ padding: 0, background: "none", minWidth: 0 }}>{k}: <strong>{n}</strong></div>)}</div>
       </div>
+
+      <FunnelView funnel={funnel} />
 
       <div className="tabs" role="navigation" aria-label="Filter by status">
         {[...STATUSES, { value: "all", label: "All" }].map((t) => (
@@ -192,5 +196,39 @@ function Applicant({ r, back, next }: { r: Signup; back: string; next: string })
         {r.status !== "pending" && <button className="btn sm ghost" name="status" value="pending" type="submit">Back to review</button>}
       </form>
     </article>
+  );
+}
+
+function FunnelView({ funnel }: { funnel: Funnel | null }) {
+  if (!funnel || funnel.missing) {
+    return (
+      <p className="notice">
+        Visitor funnel is off. Run <strong>supabase/funnel.sql</strong> in Supabase › SQL Editor to see how many people visit, start the
+        form and finish each step.
+      </p>
+    );
+  }
+  const top = funnel.rows[0]?.sessions || 0;
+  return (
+    <section className="card" style={{ margin: "18px 0" }}>
+      <h2 style={{ marginTop: 0, fontSize: 22 }}>Visitor funnel, last {funnel.days} days</h2>
+      <p className="small" style={{ marginTop: 0 }}>
+        Unique visitors who reached each point. Anonymous: no names or answers. <a href="?days=1">1 day</a> · <a href="?days=7">7</a> ·{" "}
+        <a href="?days=14">14</a> · <a href="?days=30">30</a>
+      </p>
+      <ul className="cities" style={{ maxWidth: 680 }}>
+        {funnel.rows.map((r) => (
+          <li key={r.label} style={{ gridTemplateColumns: "260px 1fr 90px" }}>
+            <span>{r.label}</span>
+            <span className="bar"><i style={{ width: `${top ? (r.sessions / top) * 100 : 0}%` }} /></span>
+            <b>{r.sessions}{top && r.sessions ? ` · ${Math.round((r.sessions / top) * 100)}%` : ""}</b>
+          </li>
+        ))}
+      </ul>
+      <div className="kpis" style={{ marginTop: 14 }}>
+        <div><span>Visitors by source</span>{funnel.sources.slice(0, 8).map(([k, n]) => <div key={k} style={{ padding: 0, background: "none", minWidth: 0 }}>{k}: <strong>{n}</strong></div>)}</div>
+        <div><span>Where the form stops people</span>{funnel.errors.length ? funnel.errors.slice(0, 8).map(([k, n]) => <div key={k} style={{ padding: 0, background: "none", minWidth: 0 }}>{k}: <strong>{n}</strong></div>) : <div style={{ padding: 0, background: "none" }}>None yet</div>}</div>
+      </div>
+    </section>
   );
 }

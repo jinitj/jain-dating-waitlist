@@ -40,19 +40,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             {referrer && (
               <div className="banner">{referrer.first_name} has invited you to join the jain.dating waitlist.</div>
             )}
-            <div className="invite-tag"><i aria-hidden="true" />The Jain dating app · By invitation only</div>
+            <div className="invite-tag"><i aria-hidden="true" />Early access · Opening city by city</div>
             <h1>Love, <i>pre-approved.</i></h1>
             <p className="lede">
-              A dating app for Jains of a certain charm. Modern in every way that counts; familiar in the ways that matter at home.
+              A dating app only for Jain singles, 18 to 35. Every member is checked by a real person, and you choose who you talk to: not your
+              relatives, not an algorithm.
             </p>
             <p className="lede" style={{ fontSize: 17 }}>
-              We're opening city by city, and only by invitation. Put your name down, and the waitlist decides where we arrive first.
+              We're launching city by city. Apply now for early access; the cities with the most applications open first.
             </p>
             <div className="cta-row">
-              <a className="btn acc" href="#join">Apply now</a>
+              <a className="btn acc" href="#join" data-cta="hero">Apply in 2 minutes</a>
               {stats?.showCounts && <span className="small"><b style={{ color: "var(--ink)" }}>{stats.total.toLocaleString("en-IN")}</b> already waiting</span>}
             </div>
-            <div className="small">For Jains, 18 to 35 · Invite-only · Complimentary at launch</div>
+            <div className="small">Free to apply · Free at launch · Your details are never shown publicly</div>
             <div className="facts"><span>Exclusively Jain</span><span>Verified members</span><span>Intentions welcome</span></div>
           </div>
           <div className="stage">
@@ -88,8 +89,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <div>
             <h2>Apply to <i>join</i></h2>
             <p style={{ color: "var(--soft)" }}>
-              jain.dating is hand-vetted. Tell us about yourself in about three minutes, and a person on our team reads every application.
-              Accepted members receive a small number of thoughtful introductions, starting with the cities that have the longest lists.
+              Four short steps, about two minutes. A person on our team reads every application and checks it's really you, so everyone
+              you meet here is real, Jain and single. Accepted members are invited as we open in their city.
             </p>
             <CityCounts stats={stats} />
           </div>
@@ -142,11 +143,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <div className="pc"><small>Intentional</small><p>Those seeking marriage may say so, plainly.</p></div>
           <div className="pc"><small>Included</small><p>When invited, a suggestion or two is always welcome.</p></div>
         </div>
-        <p style={{ marginTop: 22 }}><a className="btn" href={parentShare} target="_blank" rel="noopener">Send this to your child, casually</a></p>
+        <p style={{ marginTop: 22 }}><a className="btn" href={parentShare} target="_blank" rel="noopener" data-cta="parent-share">Send this to your child, casually</a></p>
       </div></section>
 
       <section className="band" id="faq"><div className="wrap" style={{ maxWidth: 820 }}>
         <h2>Before you <i>ask</i></h2>
+        <details><summary>Is the app live yet?</summary><p>Not yet. We're reviewing applications now and will invite accepted members city by city, starting with the cities that have the most applications. Applying is free and takes about two minutes.</p></details>
         <details><summary>Why invite-only?</summary><p>A community built on trust grows best through people who already belong to it. We open city by city, so that when you arrive there are people worth meeting, and every member is verified.</p></details>
         <details><summary>How are applications reviewed?</summary><p>A person on our team reads every application and checks your Instagram (and LinkedIn, if you add it) to confirm you're real. We then approve you, save you a place on the waitlist, or let you know we can't offer a place yet. You can check your application any time from the link we give you.</p></details>
         <details><summary>How will you contact me?</summary><p>We'll only ever contact you from an @jain.dating email address or our verified WhatsApp. We will never ask you for money, a password or a one-time code. If someone does, it isn't us.</p></details>
@@ -161,8 +163,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
       <section className="band dark"><div className="wrap">
         <h2>Some introductions are <i>worth the wait</i></h2>
-        <p>Join the list. We’ll write when we arrive in your city.</p>
-        <a className="btn acc" href="#join">Request an invitation</a>
+        <p>Apply in two minutes. We’ll write when we open in your city, and the more people from your city apply, the sooner that is.</p>
+        <a className="btn acc" href="#join" data-cta="footer">Apply now, it's free</a>
       </div></section>
 
       <Footer />

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Manrope } from "next/font/google";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
+import Tracker from "@/components/Tracker";
 import { SITE_URL } from "@/lib/site";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, JsonLd, KEYWORDS, SITE_NAME, appLd, organizationLd, websiteLd } from "@/lib/seo";
 
@@ -44,6 +46,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-IN" className={`${serif.variable} ${sans.variable}`}>
       <body>
         {children}
+        <Tracker />
+        <Analytics />
         <JsonLd data={[organizationLd, websiteLd, appLd]} />
       </body>
     </html>

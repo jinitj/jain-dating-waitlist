@@ -36,12 +36,15 @@ export default function Privacy() {
 
         <h2>What we collect</h2>
         <ul>
-          <li><strong>What you type in the form:</strong> name, gender, date of birth, height, Jain community and sect, diet, current city and
-            hometown, education, a line about your work, your marriage timeline, optional interests, Instagram handle, optional LinkedIn
-            profile, how you heard about us, email and WhatsApp number.</li>
+          <li><strong>What you type in the form:</strong> name, gender, date of birth, Jain community and sect, diet, current city, your
+            marriage timeline, Instagram handle, email and WhatsApp number; and, only if you choose to add them, height, hometown, education,
+            a line about your work, interests, LinkedIn profile and how you heard about us.</li>
           <li><strong>Review details:</strong> whether your application is under review, approved, waitlisted or declined, when we decided, and a short private note from the reviewer.</li>
           <li><strong>Waitlist details:</strong> when you applied, your invite code, who invited you (if anyone), how many friends joined with your link, and a record of your consent with its time.</li>
           <li><strong>Basic technical logs</strong> kept by our hosting provider for security, such as IP address and browser type.</li>
+          <li><strong>Anonymous visit counts:</strong> which pages are visited, which link brought a visitor, and how far through the form
+            people get, tied only to a random number that lasts until you close the tab. No cookies, and nothing that names you. We use this
+            to make the site clearer.</li>
         </ul>
         <p>We do not ask for your gotra, photos, Aadhaar or bank details when you apply. Your Jain community, sect and diet are things you choose to share so that we can suggest compatible introductions.</p>
 
